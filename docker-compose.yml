@@ -1,0 +1,94 @@
+# The credentials below are local development defaults, not secrets.
+
+x-app: &app
+  build: .
+  environment:
+    KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    KAFKA_TOPIC: payments
+    KAFKA_DLQ_TOPIC: payments.dlq
+    KAFKA_GROUP_ID: fraud-scorer
+    POSTGRES_DSN: postgresql://fraud:fraud@postgres:5432/fraud
+    MODEL_PATH: /models/model.joblib
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --mode dev-container
+      - --smp 1
+    ports:
+      - "19092:19092"
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  topics:
+    image: redpandadata/redpanda:v24.2.7
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        rpk topic describe payments -X brokers=redpanda:9092 > /dev/null 2>&1
+        || rpk topic create payments payments.dlq --partitions 3 -X brokers=redpanda:9092
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fraud
+      POSTGRES_PASSWORD: fraud
+      POSTGRES_DB: fraud
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraud -d fraud"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Trains inside the image so the scikit-learn version that writes the model is the one that reads it.
+  train:
+    <<: *app
+    command: ["python", "-m", "fraud_pipeline.train", "--model-out", "/models/model.joblib", "--metrics-out", "/models/metrics.json"]
+    volumes:
+      - models:/models
+
+  consumer:
+    <<: *app
+    command: ["python", "-m", "fraud_pipeline.consumer"]
+    depends_on:
+      topics:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      train:
+        condition: service_completed_successfully
+    volumes:
+      - models:/models
+    restart: on-failure
+
+  producer:
+    <<: *app
+    command: ["python", "-m", "fraud_pipeline.producer", "--rate", "200"]
+    depends_on:
+      topics:
+        condition: service_completed_successfully
+
+  api:
+    <<: *app
+    command: ["uvicorn", "fraud_pipeline.api:create_app_from_env", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  models:

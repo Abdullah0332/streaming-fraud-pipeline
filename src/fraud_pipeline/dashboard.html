@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fraud scoring dashboard</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem; color: #1a1a1a; }
+  h1 { font-size: 1.2rem; }
+  #stats span { display: inline-block; margin-right: 2rem; }
+  #stats b { font-size: 1.4rem; display: block; }
+  table { border-collapse: collapse; margin-top: 1.5rem; width: 100%; }
+  th, td { text-align: left; padding: 0.3rem 0.8rem 0.3rem 0; border-bottom: 1px solid #ddd; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Fraud scoring, last 15 minutes</h1>
+<div id="stats">
+  <span><b id="scored">-</b>events scored</span>
+  <span><b id="flagged">-</b>flagged</span>
+  <span><b id="rate">-</b>flagged rate</span>
+  <span><b id="last">-</b>last scored at</span>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>Scored at</th><th>Card</th><th>Merchant</th><th>Country</th>
+      <th class="num">Amount</th><th class="num">Score</th><th class="num">Txns 10 min</th>
+    </tr>
+  </thead>
+  <tbody id="alerts"></tbody>
+</table>
+<script>
+  function cell(row, text, numeric) {
+    const td = row.insertCell();
+    td.textContent = text;  // textContent, so values from the stream are never parsed as HTML
+    if (numeric) td.className = "num";
+  }
+
+  async function refresh() {
+    const [stats, alerts] = await Promise.all([
+      fetch("/stats?minutes=15").then(r => r.json()),
+      fetch("/alerts?limit=25").then(r => r.json()),
+    ]);
+    document.getElementById("scored").textContent = stats.scored;
+    document.getElementById("flagged").textContent = stats.flagged;
+    document.getElementById("rate").textContent = (100 * stats.flagged_rate).toFixed(2) + "%";
+    document.getElementById("last").textContent =
+      stats.last_scored_at ? new Date(stats.last_scored_at).toLocaleTimeString() : "-";
+
+    const body = document.getElementById("alerts");
+    body.replaceChildren();
+    for (const alert of alerts) {
+      const row = body.insertRow();
+      cell(row, new Date(alert.scored_at).toLocaleTimeString());
+      cell(row, alert.card_id);
+      cell(row, alert.merchant_id);
+      cell(row, alert.country);
+      cell(row, alert.amount.toFixed(2), true);
+      cell(row, alert.score.toFixed(3), true);
+      cell(row, alert.features.txn_count_10m, true);
+    }
+  }
+
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</body>
+</html>

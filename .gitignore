@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.env
+# Trained model artifacts are rebuilt with `python -m fraud_pipeline.train`
+models/*.joblib
+.DS_Store

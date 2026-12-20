@@ -1,0 +1,62 @@
+{
+  "data": "synthetic (fraud_pipeline.generator)",
+  "generator": {
+    "n_cards": 3000,
+    "duration_days": 21.0,
+    "seed": 7,
+    "compromised_fraction": 0.06
+  },
+  "events": {
+    "train": 132235,
+    "validation": 44079,
+    "test": 44079
+  },
+  "fraud_rate": {
+    "train": 0.006639694483306235,
+    "validation": 0.009460287211597359,
+    "test": 0.004559994555230382
+  },
+  "validation_average_precision": {
+    "logistic_regression": 0.5867922004810088,
+    "gradient_boosting": 0.8790605560558132
+  },
+  "chosen_model": "gradient_boosting",
+  "threshold": 0.49618090605444737,
+  "test": {
+    "average_precision": 0.7656494322855029,
+    "roc_auc": 0.9499859288724344,
+    "flagged": 175,
+    "true_positives": 148,
+    "false_positives": 27,
+    "false_negatives": 53,
+    "precision": 0.8457142857142858,
+    "recall": 0.736318407960199,
+    "recall_by_pattern": {
+      "card_testing": {
+        "events": 143,
+        "recall": 0.9440559440559441
+      },
+      "takeover": {
+        "events": 49,
+        "recall": 0.2653061224489796
+      },
+      "stealth": {
+        "events": 9,
+        "recall": 0.0
+      }
+    }
+  },
+  "feature_names": [
+    "log_amount",
+    "txn_count_1m",
+    "txn_count_10m",
+    "txn_count_1h",
+    "txn_count_24h",
+    "amount_sum_1h",
+    "amount_ratio_7d",
+    "distinct_merchants_1h",
+    "seconds_since_last",
+    "country_changed"
+  ],
+  "scikit_learn_version": "1.10.0"
+}

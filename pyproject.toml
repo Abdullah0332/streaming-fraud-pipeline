@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streaming-fraud-pipeline"
+version = "0.1.0"
+description = "Kafka consumer that computes rolling per-card features and scores payment events with a trained model"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Muhammad Abdullah Khan" }]
+dependencies = [
+    "numpy>=1.26",
+    "scikit-learn>=1.5",
+    "joblib>=1.3",
+    "confluent-kafka>=2.5",
+    "psycopg[binary]>=3.2",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+fraud_pipeline = ["schema.sql", "dashboard.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a running PostgreSQL (set FRAUD_TEST_POSTGRES_DSN)"]
