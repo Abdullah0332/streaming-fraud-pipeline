@@ -212,15 +212,14 @@ are single-process and exclude Kafka and PostgreSQL I/O.
 - Kafka code against a broker (`kafka_io.py`, `consumer.py`, `producer.py`). The modules
   import, and the confluent-kafka client accepts the configuration, but no message has gone
   through a real broker. Needs the Docker stack.
-- PostgreSQL code (`postgres_store.py`, `schema.sql`) and its 5 integration tests. Written,
-  not executed. Needs a PostgreSQL instance:
+- PostgreSQL code (`postgres_store.py`, `schema.sql`) on a local machine. Its 5 integration
+  tests passed in GitHub Actions against PostgreSQL 16 on 20 December 2026, but were skipped in every
+  local run. To run them locally:
   `FRAUD_TEST_POSTGRES_DSN=postgresql://fraud:fraud@localhost:5432/fraud .venv/bin/python -m pytest -m integration`
   The tests run `TRUNCATE scored_events`, so point them at a database whose contents you do not
   need.
 - The dashboard page in a browser. The test only checks that the HTML is served. The JSON
   endpoints are tested against the in-memory store.
-- The GitHub Actions workflow. It has not run, since nothing is pushed. The Python 3.11 job
-  is untested locally; only 3.13 was run.
 - End-to-end latency and throughput with Kafka and PostgreSQL in the path.
 
 ## Limitations
