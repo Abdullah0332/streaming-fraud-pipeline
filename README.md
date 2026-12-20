@@ -136,7 +136,7 @@ What the suite covers:
 - `test_events.py`, `test_generator.py`, `test_api.py`: message validation, generator determinism,
   the HTTP endpoints against the in-memory store.
 
-`.github/workflows/tests.yml` runs the suite on Python 3.11 and 3.13, plus a second job that runs
+`.github/workflows/tests.yml` runs the suite on Python 3.11 and 3.15, plus a second job that runs
 the PostgreSQL tests against a service container.
 
 ## Results
@@ -213,7 +213,7 @@ are single-process and exclude Kafka and PostgreSQL I/O.
   import, and the confluent-kafka client accepts the configuration, but no message has gone
   through a real broker. Needs the Docker stack.
 - PostgreSQL code (`postgres_store.py`, `schema.sql`) on a local machine. Its 5 integration
-  tests passed in GitHub Actions against PostgreSQL 16 on 20 December 2026, but were skipped in every
+  tests passed in GitHub Actions against PostgreSQL 18 on 20 December 2026, but were skipped in every
   local run. To run them locally:
   `FRAUD_TEST_POSTGRES_DSN=postgresql://fraud:fraud@localhost:5432/fraud .venv/bin/python -m pytest -m integration`
   The tests run `TRUNCATE scored_events`, so point them at a database whose contents you do not

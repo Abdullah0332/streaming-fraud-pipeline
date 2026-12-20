@@ -40,7 +40,7 @@ services:
         || rpk topic create payments payments.dlq --partitions 3 -X brokers=redpanda:9092
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: fraud
       POSTGRES_PASSWORD: fraud
